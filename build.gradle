@@ -34,6 +34,13 @@ java {
     }
 }
 
+sourceSets {
+    main {
+        java.srcDirs = ['neoforge/src/main/java']
+        resources.srcDirs = ['neoforge/src/main/resources']
+    }
+}
+
 def isForge = project.hasProperty('forge') && project.forge == 'true'
 def isFabric = project.hasProperty('fabric') && project.fabric == 'true'
 def isNeoForge = project.hasProperty('neoforge') && project.neoforge == 'true'
@@ -49,7 +56,44 @@ def allBuilds(artifact_id) {
         publications {
             register('mavenJava', MavenPublication) {
                 artifactId "${artifact_id}"
-                artifact jar
+                from components.java
+
+                pom {
+                    name = mod_name
+                    description = mod_description
+                    url = 'https://github.com/syren-dev-tech/hydra'
+                    
+                    licenses {
+                        license {
+                            name = mod_license
+                            url = 'https://github.com/syren-dev-tech/hydra/blob/main/LICENSE'
+                        }
+                    }
+                    
+                    scm {
+                        url = 'https://github.com/syren-dev-tech/hydra.git'
+                        connection = 'scm:git:git://github.com/syren-dev-tech/hydra.git'
+                        developerConnection = 'scm:git:ssh://git@github.com/syren-dev-tech/hydra.git'
+                    }
+                    
+                    developers {
+                        developer {
+                            name = mod_authors
+                        }
+                    }
+                }
+            }
+        }
+        repositories {
+            maven {
+                name = 'GitHubPackages'
+                def githubRepository = (findProperty('githubRepository') ?: System.getenv('GITHUB_REPOSITORY') ?: 'syren-dev-tech/slml').toString()
+                url = uri("https://maven.pkg.github.com/${githubRepository}")
+
+                credentials {
+                    username = findProperty('gpr.user') ?: findProperty('gprUser') ?: System.getenv('GITHUB_ACTOR')
+                    password = findProperty('gpr.key') ?: findProperty('gprKey') ?: System.getenv('GITHUB_TOKEN')
+                }
             }
         }
     }
